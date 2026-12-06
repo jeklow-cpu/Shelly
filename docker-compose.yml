@@ -1,0 +1,8 @@
+services:
+  shelly-infoskarm:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.json:/config/config.json:ro

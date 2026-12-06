@@ -1,0 +1,14 @@
+{
+  "name": "shelly-infoskarm",
+  "version": "1.0.0",
+  "description": "Responsiv infoskärm för Shelly-enheter med push-notiser när scener aktiveras/avaktiveras",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "demo": "node scripts/demo.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

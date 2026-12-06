@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Shelly infoskärm</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1 id="title">Hemmet</h1>
+      <p id="summary" class="muted">Ansluter…</p>
+    </div>
+    <div class="clock">
+      <div id="time">--:--</div>
+      <div id="date" class="muted"></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="scenes-h">
+    <h2 id="scenes-h">Scener</h2>
+    <div id="scenes" class="scenes"></div>
+  </section>
+
+  <section aria-labelledby="devices-h">
+    <h2 id="devices-h">Enheter</h2>
+    <div id="rooms"></div>
+  </section>
+
+  <section aria-labelledby="events-h" class="events-section">
+    <h2 id="events-h">Senaste händelser</h2>
+    <ol id="events" class="events"></ol>
+  </section>
+
+  <div id="conn" class="conn" hidden>Tappade anslutningen – försöker igen…</div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

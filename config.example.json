@@ -1,0 +1,44 @@
+{
+  "title": "Hemmet",
+  "port": 8080,
+  "pollIntervalSeconds": 5,
+  "webhookToken": "byt-till-en-hemlig-sträng",
+
+  "notify": {
+    "ntfy": {
+      "server": "https://ntfy.sh",
+      "topic": "byt-till-ett-unikt-och-svårgissat-namn",
+      "clickUrl": "http://192.168.1.10:8080"
+    },
+    "pushover": { "appToken": "", "userKey": "" }
+  },
+
+  "cloud": {
+    "server": "shelly-XX-eu.shelly.cloud",
+    "authKey": ""
+  },
+
+  "devices": [
+    { "id": "vardagsrum", "name": "Vardagsrum", "room": "Nedervåning", "host": "192.168.1.50",
+      "channels": { "switch:0": "Taklampa", "switch:1": "Fönsterlampa" } },
+    { "id": "kok", "name": "Köksbelysning", "room": "Nedervåning", "host": "192.168.1.51" },
+    { "id": "sovrum-gardin", "name": "Sovrumsgardin", "room": "Övervåning", "host": "192.168.1.52" },
+    { "id": "ht-ute", "name": "Ute", "room": "Ute", "cloudId": "a1b2c3d4e5f6" }
+  ],
+
+  "scenes": [
+    {
+      "id": "filmkvall", "name": "Filmkväll", "icon": "🎬",
+      "when": [
+        { "device": "vardagsrum", "key": "switch:0", "equals": false },
+        { "device": "vardagsrum", "key": "switch:1", "equals": true }
+      ]
+    },
+    {
+      "id": "natt", "name": "Natt", "icon": "🌙",
+      "when": [ { "device": "sovrum-gardin", "key": "cover:0", "lte": 5 } ],
+      "messageOn": "Gardinerna är stängda – godnatt!"
+    },
+    { "id": "borta", "name": "Bortaläge", "icon": "🧳" }
+  ]
+}
