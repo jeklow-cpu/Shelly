@@ -186,7 +186,15 @@ export function createApp(config, { log = console } = {}) {
   };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const isMain = (() => {
+  try {
+    const norm = (f) => fs.realpathSync.native(path.resolve(f)).toLowerCase();
+    return !!process.argv[1] && norm(process.argv[1]) === norm(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+if (isMain) {
   const config = loadConfig();
   const app = createApp(config);
   const port = Number(process.env.PORT || config.port || 8080);
