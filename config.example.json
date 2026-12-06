@@ -6,7 +6,8 @@
   "notify": {
     "ntfy": {
       "server": "https://ntfy.sh",
-      "topic": "byt-till-ett-unikt-och-svårgissat-namn"
+      "topic": "byt-till-ett-unikt-och-svårgissat-namn",
+      "clickUrl": "auto"
     }
   },
   "cloud": {

@@ -1,5 +1,6 @@
 // Shelly infoskärm: pollar enheter, serverar webbsidan, skickar push vid scenbyten.
 import http from 'node:http';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +19,11 @@ export function loadConfig(file = process.env.SHELLY_CONFIG || path.join(__dirna
   if (process.env.NTFY_TOPIC) cfg.notify = { ...cfg.notify, ntfy: { ...cfg.notify?.ntfy, topic: process.env.NTFY_TOPIC } };
   if (process.env.SHELLY_CLOUD_AUTH_KEY) cfg.cloud = { ...cfg.cloud, authKey: process.env.SHELLY_CLOUD_AUTH_KEY };
   if (process.env.WEBHOOK_TOKEN) cfg.webhookToken = process.env.WEBHOOK_TOKEN;
+  // "auto": klicklänken i notisen pekar på den här datorns IP-adress i hemnätverket.
+  if (cfg.notify?.ntfy?.clickUrl === 'auto') {
+    const ip = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
+    cfg.notify.ntfy.clickUrl = ip ? `http://${ip}:${process.env.PORT || cfg.port || 8080}` : undefined;
+  }
   return cfg;
 }
 
