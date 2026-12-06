@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pollLocal, pollCloud, normalizeCloudStatus } from './shelly.js';
+import { pollLocal, pollCloud, normalizeCloudStatus, listCloudDevices } from './shelly.js';
 import { SceneTracker } from './scenes.js';
 import { notify, sceneMessage } from './notify.js';
 
@@ -28,6 +28,26 @@ export function createApp(config, { log = console } = {}) {
   const tracker = new SceneTracker(structuredClone(config.scenes || []));
   const deviceCfgs = (config.devices || []).map((d) => ({ ...d, id: d.id || d.host }));
   let timer;
+  let lastDiscovery = 0;
+
+  // Hämtar automatiskt alla enheter från Shelly Cloud (namn + rum) som inte redan finns i config.devices.
+  async function discoverCloud() {
+    if (!config.cloud?.authKey || config.cloud.autoDiscover === false) return;
+    if (Date.now() - lastDiscovery < 10 * 60 * 1000) return;
+    lastDiscovery = Date.now();
+    try {
+      for (const cd of await listCloudDevices(config.cloud)) {
+        const existing = deviceCfgs.find((d) => d.id === cd.id || d.cloudId === cd.id);
+        if (existing) continue;
+        const room = config.rooms?.[cd.roomId] ?? (cd.roomId !== undefined ? `Rum ${cd.roomId}` : '');
+        const d = { id: cd.id, cloudId: cd.id, name: cd.name || cd.id, room };
+        deviceCfgs.push(d);
+        devices[d.id] = { id: d.id, name: d.name, room, online: false, channels: [], sensors: {}, updated: null };
+      }
+    } catch (err) {
+      log.error?.(`[cloud] Kunde inte hämta enhetslistan: ${err.message}`);
+    }
+  }
 
   for (const d of deviceCfgs) {
     devices[d.id] = { id: d.id, name: d.name || d.id, room: d.room || '', online: false, channels: [], sensors: {}, updated: null };
@@ -55,6 +75,7 @@ export function createApp(config, { log = console } = {}) {
   }
 
   async function pollOnce() {
+    await discoverCloud();
     const now = new Date().toISOString();
     const cloudDevices = deviceCfgs.filter((d) => d.cloudId || (!d.host && config.cloud?.authKey));
     const localDevices = deviceCfgs.filter((d) => d.host && !d.cloudId);

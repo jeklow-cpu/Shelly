@@ -53,7 +53,9 @@ Varje enhet i `devices` läses antingen **lokalt** (`host`: IP-adressen) eller v
 - `channels` ger egna namn åt kanalerna (`switch:0`, `light:0`, `cover:0`, `input:0` …).
 - Generationen känns av automatiskt. Gen1 med lösenord: lägg till `username`/`password`.
   (Gen2+ med lösenordsskydd stöds inte än; använd Cloud för dem.)
-- **Shelly Cloud:** hämta *Server* och *Authorization cloud key* i Shelly-appen under
+- **Shelly Cloud:** med `cloud.authKey` hämtas alla enheter på kontot automatiskt (namn och rum),
+  så `devices` kan vara tom. Shelly-nyckeln ger inte rumsnamn, så ange dem i `rooms`
+  (`{ "1": "Kök" }`). Hämta *Server* och *Authorization cloud key* i Shelly-appen under
   Användarinställningar → Authorization cloud key, och fyll i `cloud.server` och `cloud.authKey`.
 
 ## Scener

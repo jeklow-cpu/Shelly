@@ -146,3 +146,13 @@ export function normalizeCloudStatus(status, names) {
   const online = status?._dev_info?.online ?? status?.cloud?.connected ?? true;
   return { gen, online, ...normalize(status, gen, names) };
 }
+
+/** Hämtar enhetsnamn och rum-ID från Shelly Cloud. Returnerar [{ id, name, roomId }]. */
+export async function listCloudDevices(cloud) {
+  const server = cloud.server.startsWith('http') ? cloud.server.replace(/\/$/, '') : `https://${cloud.server}`;
+  const json = await fetchJson(`${server}/interface/device/list`, { method: 'POST', body: new URLSearchParams({ auth_key: cloud.authKey }) });
+  if (!json.isok) throw new Error(`Shelly Cloud: ${JSON.stringify(json.errors || json)}`);
+  const raw = json.data?.devices ?? json.data ?? {};
+  return Object.entries(Array.isArray(raw) ? Object.fromEntries(raw.map((d) => [d.id, d])) : raw)
+    .map(([id, d]) => ({ id: d.id || id, name: d.name, roomId: d.room_id }));
+}

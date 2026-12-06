@@ -63,3 +63,31 @@ test('hela flödet: pollning, scenbyte -> ntfy, webhook', async (t) => {
   assert.equal(html.status, 200);
   assert.equal((await fetch(`${base}/../package.json`)).status, 404);
 });
+
+test('Shelly Cloud: hittar enheter automatiskt med namn och rum', async (t) => {
+  const cloud = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    if (req.url === '/interface/device/list') return res.end(JSON.stringify({ isok: true, data: { devices: { aa11: { id: 'aa11', name: 'Frostvakt', room_id: 1 }, bb22: { id: 'bb22', name: 'Ute', room_id: 3 } } } }));
+    if (req.url === '/device/all_status') return res.end(JSON.stringify({ isok: true, data: { devices_status: {
+      aa11: { 'switch:0': { output: true, apower: 1500 }, _dev_info: { online: true } },
+      bb22: { 'switch:0': { output: false }, 'temperature:100': { tC: -2.31 }, _dev_info: { online: true } },
+    } } }));
+    res.statusCode = 404; res.end('{}');
+  });
+  await new Promise((r) => cloud.listen(0, '127.0.0.1', r));
+  const app = createApp({
+    cloud: { server: `http://127.0.0.1:${cloud.address().port}`, authKey: 'x' },
+    rooms: { 1: 'Garage' },
+    scenes: [{ id: 'kallt', name: 'Kallt', when: [{ device: 'bb22', key: 'sensors', field: 'temperature', lt: 0 }] }],
+  }, { log: quiet });
+  t.after(() => { app.stop(); cloud.close(); });
+  await app.pollOnce();
+  const ids = Object.keys(app.devices);
+  assert.deepEqual(ids, ['aa11', 'bb22']);
+  assert.equal(app.devices.aa11.name, 'Frostvakt');
+  assert.equal(app.devices.aa11.room, 'Garage');
+  assert.equal(app.devices.bb22.room, 'Rum 3');
+  assert.equal(app.devices.aa11.channels[0].on, true);
+  assert.equal(app.devices.bb22.sensors.temperature, -2.3);
+  assert.equal(app.tracker.list()[0].active, true);
+});
