@@ -3,37 +3,56 @@
   "port": 8080,
   "pollIntervalSeconds": 10,
   "webhookToken": "byt-till-en-hemlig-sträng",
-
   "notify": {
     "ntfy": {
       "server": "https://ntfy.sh",
       "topic": "byt-till-ett-unikt-och-svårgissat-namn"
     }
   },
-
   "cloud": {
     "server": "https://shelly-238-eu.shelly.cloud",
     "authKey": "LÄGG NYCKELN HÄR ELLER I MILJÖVARIABELN SHELLY_CLOUD_AUTH_KEY"
   },
-
-  "rooms": { "1": "Rum 1", "2": "Rum 2", "3": "Rum 3", "4": "Rum 4" },
-
+  "rooms": {
+    "1": "Pumphuset",
+    "2": "Rum 2",
+    "3": "Ute",
+    "4": "WC"
+  },
   "devices": [],
-
   "scenes": [
     {
-      "id": "frostvakt", "name": "Frostvakt", "icon": "❄️",
-      "when": [ { "device": "d48afc7b84f8", "key": "switch:0", "equals": true } ]
+      "id": "wc-varmekabel",
+      "name": "WC Värmekabel",
+      "icon": "🔥",
+      "when": [
+        {
+          "device": "e86beae880f0",
+          "key": "switch:0",
+          "equals": true
+        }
+      ],
+      "messageOn": "Scenen \"WC Värmekabel PÅ vid -1°C\" har körts: värmekabeln är på.",
+      "messageOff": "Scenen \"WC Värmekabel AV vid +2°C\" har körts: värmekabeln är av."
     },
     {
-      "id": "varmekabel", "name": "Värmekabel", "icon": "🔥",
-      "when": [ { "device": "e86beae880f0", "key": "switch:0", "equals": true } ]
+      "id": "pumphuset-frostvakt",
+      "name": "Pumphuset Frostvakt",
+      "icon": "❄️",
+      "when": [
+        {
+          "device": "d48afc7b84f8",
+          "key": "switch:0",
+          "equals": true
+        }
+      ],
+      "messageOn": "Scenen \"Pumphuset – Sätt på Frostvakt\" har körts: frostvakten är på.",
+      "messageOff": "Scenen \"Pumphuset – Stäng av Frostvakt\" har körts: frostvakten är av."
     },
     {
-      "id": "kallt-ute", "name": "Minusgrader ute", "icon": "🥶",
-      "when": [ { "device": "d0cf13dc8278", "key": "sensors", "field": "temperature", "lt": 0 } ],
-      "messageOn": "Det är minusgrader ute nu."
-    },
-    { "id": "borta", "name": "Bortaläge", "icon": "🧳" }
+      "id": "borta",
+      "name": "Bortaläge",
+      "icon": "🧳"
+    }
   ]
 }
