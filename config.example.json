@@ -14,7 +14,7 @@
   },
 
   "cloud": {
-    "server": "shelly-XX-eu.shelly.cloud",
+    "server": "https://shelly-238-eu.shelly.cloud",
     "authKey": ""
   },
 
