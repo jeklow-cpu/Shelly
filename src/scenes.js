@@ -38,6 +38,8 @@ export function evaluateCondition(devices, cond) {
 export function evaluateScene(devices, scene) {
   const conds = scene.when || [];
   if (conds.length === 0) return null; // webhook-scen, styrs inte av villkor
+  // Om någon enhet i villkoren är offline/okänd vet vi inte läget: behåll tidigare tillstånd.
+  if (conds.some((c) => !devices[c.device]?.online || !devices[c.device]?.updated)) return undefined;
   const results = conds.map((c) => evaluateCondition(devices, c));
   return scene.match === 'any' ? results.some(Boolean) : results.every(Boolean);
 }
@@ -54,7 +56,7 @@ export class SceneTracker {
     const transitions = [];
     for (const scene of this.scenes) {
       const active = evaluateScene(devices, scene);
-      if (active === null) continue;
+      if (active === null || active === undefined) continue;
       const prev = this.state.get(scene.id);
       if (!prev || prev.active !== active) {
         this.state.set(scene.id, { active, since: new Date().toISOString() });

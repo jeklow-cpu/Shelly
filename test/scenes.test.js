@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { SceneTracker, evaluateCondition } from '../src/scenes.js';
 
 const dev = (on0, on1, pos = 100) => ({
-  vr: { online: true, channels: [{ id: 'switch:0', type: 'switch', on: on0, power: on0 ? 40 : 0 }, { id: 'switch:1', type: 'switch', on: on1 }] },
-  g: { online: true, channels: [{ id: 'cover:0', type: 'cover', position: pos }], sensors: { temperature: 20 } },
+  vr: { online: true, updated: 'x', channels: [{ id: 'switch:0', type: 'switch', on: on0, power: on0 ? 40 : 0 }, { id: 'switch:1', type: 'switch', on: on1 }] },
+  g: { online: true, updated: 'x', channels: [{ id: 'cover:0', type: 'cover', position: pos }], sensors: { temperature: 20 } },
 });
 
 test('villkor med operatorer', () => {
@@ -27,12 +27,14 @@ test('ingen notis vid uppstart, sedan vid varje övergång', () => {
   assert.equal(t.update(dev(false, true))[0].active, true);
 });
 
-test('offline-enhet gör scenen inaktiv', () => {
+test('offline-enhet ger ingen falsk avaktivering', () => {
   const t = new SceneTracker([{ id: 's', when: [{ device: 'vr', key: 'switch:0' }] }]);
   t.update(dev(true, false));
   const d = dev(true, false);
   d.vr.online = false;
-  assert.equal(t.update(d)[0].active, false);
+  assert.deepEqual(t.update(d), []);
+  assert.equal(t.list()[0].active, true);
+  assert.equal(t.update(dev(false, false))[0].active, false);
 });
 
 test('webhook-scener: dubbletter ignoreras, okända skapas', () => {
