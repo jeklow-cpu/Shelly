@@ -14,9 +14,6 @@
   --radius: calc(var(--u) * 0.9);
   color-scheme: dark;
 }
-@media (prefers-color-scheme: light) {
-  :root:not(.tv) { --bg: #f2f3f6; --card: #fff; --card-2: #f0f1f4; --text: #161922; --muted: #646b7a; --off: #d5d8de; color-scheme: light; }
-}
 /* TV-läge (?tv eller stor skärm): större text, ingen scroll-känsla */
 :root.tv { --u: clamp(16px, 0.95vw + 2px, 44px); }
 
