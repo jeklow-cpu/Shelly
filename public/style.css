@@ -44,7 +44,9 @@ p { margin: .2em 0 0; }
 .scene .st { font-size: .8em; color: var(--muted); }
 .scene.active .st { color: var(--ok); }
 
-.room { margin-bottom: var(--gap); }
+/* Rummen flödar bredvid varandra när det finns plats; --n = antal enheter i rummet */
+#rooms { display: flex; flex-wrap: wrap; gap: 0 var(--gap); }
+.room { margin-bottom: var(--gap); min-width: 0; flex: var(--n, 1) 1 calc(var(--u) * 17 * var(--n, 1) + var(--gap) * (var(--n, 1) - 1)); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 17), 1fr)); gap: var(--gap); }
 .device { background: var(--card); border-radius: var(--radius); padding: var(--u); display: flex; flex-direction: column; gap: .6em; }
 .device.offline { opacity: .55; }
@@ -83,5 +85,6 @@ p { margin: .2em 0 0; }
   #time { font-size: 1.9em; }
   h1 { font-size: 1.4em; }
   .grid { grid-template-columns: 1fr; }
+  .room { flex-basis: 100%; }
   .scenes { grid-template-columns: 1fr 1fr; }
 }

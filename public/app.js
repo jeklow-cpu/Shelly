@@ -90,7 +90,7 @@ function render(data) {
     rooms.get(r).push(d);
   }
   $('#rooms').replaceChildren(...[...rooms].map(([room, devs]) =>
-    el('div', { class: 'room' }, room && el('h3', {}, room), el('div', { class: 'grid' }, devs.map(deviceCard)))));
+    el('div', { class: 'room', style: `--n:${devs.length}` }, room && el('h3', {}, room), el('div', { class: 'grid' }, devs.map(deviceCard)))));
 
   $('#events').replaceChildren(...(data.events.length ? data.events.slice(0, 12).map((e) =>
     el('li', {}, el('time', { datetime: e.time }, fmtDateTime(e.time)), el('span', {}, `${e.scene} ${e.active ? 'aktiverades' : 'avaktiverades'}`))) : [el('li', { class: 'muted' }, 'Inga händelser än.')]));
