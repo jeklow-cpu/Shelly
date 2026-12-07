@@ -89,8 +89,9 @@ function render(data) {
     if (!rooms.has(r)) rooms.set(r, []);
     rooms.get(r).push(d);
   }
-  $('#rooms').replaceChildren(...[...rooms].map(([room, devs]) =>
-    el('div', { class: 'room', style: `--n:${devs.length}` }, room && el('h3', {}, room), el('div', { class: 'grid' }, devs.map(deviceCard)))));
+  // Ett gemensamt kortrutnät: rumsnamnet står ovanför rummets första kort, så att rummen ligger tätt intill varandra.
+  $('#rooms').replaceChildren(...[...rooms].flatMap(([room, devs]) => devs.map((d, i) =>
+    el('div', { class: 'slot' }, el('h3', { class: i ? 'cont' : '' }, i || !room ? '\u00a0' : room), deviceCard(d)))));
 
   $('#events').replaceChildren(...(data.events.length ? data.events.slice(0, 12).map((e) =>
     el('li', {}, el('time', { datetime: e.time }, fmtDateTime(e.time)), el('span', {}, `${e.scene} ${e.active ? 'aktiverades' : 'avaktiverades'}`))) : [el('li', { class: 'muted' }, 'Inga händelser än.')]));
