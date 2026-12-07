@@ -16,6 +16,15 @@ function el(tag, attrs = {}, ...children) {
 const TYPE_LABEL = { switch: 'Brytare', light: 'Lampa', cover: 'Gardin', input: 'Ingång', meter: 'Effekt', contact: 'Dörr/fönster' };
 const COVER_STATE = { open: 'Öppen', closed: 'Stängd', opening: 'Öppnar…', closing: 'Stänger…', stopped: 'Stoppad', stop: 'Stoppad', calibrating: 'Kalibrerar' };
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+// Datum + tid i webbläsarens lokala tid, t.ex. "7 dec 21:53" (år läggs till om det inte är i år).
+const fmtDateTime = (iso) => {
+  const d = new Date(iso);
+  const year = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${year} ${fmtTime(iso)}`;
+};
+// Bara tid om det gäller idag, annars datum + tid.
+const fmtSince = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? fmtTime(iso) : fmtDateTime(iso));
 
 function channelRow(ch, single) {
   const label = ch.name || (single ? TYPE_LABEL[ch.type] : `${TYPE_LABEL[ch.type] || ch.type} ${Number(ch.id.split(':')[1]) + 1}`);
@@ -71,7 +80,7 @@ function render(data) {
   $('#scenes').replaceChildren(...(data.scenes.length ? data.scenes.map((s) =>
     el('div', { class: `scene ${s.active ? 'active' : ''}` },
       el('span', { class: 'icon' }, s.icon || (s.active ? '✨' : '○')),
-      el('div', {}, el('div', { class: 'name' }, s.name), el('div', { class: 'st' }, s.active ? `Aktiv${s.since ? ` sedan ${fmtTime(s.since)}` : ''}` : 'Inaktiv')),
+      el('div', {}, el('div', { class: 'name' }, s.name), el('div', { class: 'st' }, s.active ? `Aktiv${s.since ? ` sedan ${fmtSince(s.since)}` : ''}` : 'Inaktiv')),
     )) : [el('p', { class: 'muted' }, 'Inga scener konfigurerade.')]));
 
   const rooms = new Map();
@@ -84,7 +93,7 @@ function render(data) {
     el('div', { class: 'room' }, room && el('h3', {}, room), el('div', { class: 'grid' }, devs.map(deviceCard)))));
 
   $('#events').replaceChildren(...(data.events.length ? data.events.slice(0, 12).map((e) =>
-    el('li', {}, el('time', { datetime: e.time }, fmtTime(e.time)), el('span', {}, `${e.scene} ${e.active ? 'aktiverades' : 'avaktiverades'}`))) : [el('li', { class: 'muted' }, 'Inga händelser än.')]));
+    el('li', {}, el('time', { datetime: e.time }, fmtDateTime(e.time)), el('span', {}, `${e.scene} ${e.active ? 'aktiverades' : 'avaktiverades'}`))) : [el('li', { class: 'muted' }, 'Inga händelser än.')]));
 }
 
 function tick() {
